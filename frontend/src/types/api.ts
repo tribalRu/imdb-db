@@ -1,7 +1,7 @@
 export type HttpMethod = "GET" | "POST";
 export type FieldLocation = "path" | "query" | "body";
-export type FieldType = "text" | "number" | "list";
-export type FieldValue = string | number | string[] | undefined;
+export type FieldType = "text" | "number" | "list" | "boolean";
+export type FieldValue = string | number | string[] | boolean | undefined;
 export type RenderMode = "json" | "rendered";
 
 export interface EndpointField {

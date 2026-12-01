@@ -42,22 +42,39 @@ export function InputArea({
 
       {config.fields.length > 0 ? (
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {config.fields.map((field) => (
-            <label key={field.key} className="grid gap-1 text-sm text-zinc-300">
-              <span>{field.label}</span>
-              <input
-                value={values[field.key] ?? ""}
-                onChange={(event) =>
-                  onFieldChange(field.key, event.target.value)
-                }
-                placeholder={field.placeholder ?? ""}
-                type={field.type === "number" ? "number" : "text"}
-                step={field.type === "number" ? "any" : undefined}
-                inputMode={field.type === "number" ? "decimal" : undefined}
-                className="w-full border border-zinc-700 bg-panelSoft px-3 py-3 text-zinc-100 outline-none transition focus:border-amber-500"
-              />
-            </label>
-          ))}
+          {config.fields.map((field) =>
+            field.type === "boolean" ? (
+              <label
+                key={field.key}
+                className="flex items-center gap-2 text-sm text-zinc-300"
+              >
+                <input
+                  type="checkbox"
+                  checked={values[field.key] === "true"}
+                  onChange={(event) =>
+                    onFieldChange(field.key, String(event.target.checked))
+                  }
+                  className="h-4 w-4 accent-amber-500"
+                />
+                <span>{field.label}</span>
+              </label>
+            ) : (
+              <label key={field.key} className="grid gap-1 text-sm text-zinc-300">
+                <span>{field.label}</span>
+                <input
+                  value={values[field.key] ?? ""}
+                  onChange={(event) =>
+                    onFieldChange(field.key, event.target.value)
+                  }
+                  placeholder={field.placeholder ?? ""}
+                  type={field.type === "number" ? "number" : "text"}
+                  step={field.type === "number" ? "any" : undefined}
+                  inputMode={field.type === "number" ? "decimal" : undefined}
+                  className="w-full border border-zinc-700 bg-panelSoft px-3 py-3 text-zinc-100 outline-none transition focus:border-amber-500"
+                />
+              </label>
+            ),
+          )}
         </div>
       ) : (
         <p className="mt-4 text-sm text-zinc-500">

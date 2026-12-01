@@ -51,6 +51,13 @@ export const endpointConfigs: EndpointConfig[] = [
         type: "list",
         placeholder: "title.basics.tsv,title.ratings.tsv",
       },
+      {
+        key: "force",
+        label: "Force re-import (re-download and re-merge)",
+        in: "body",
+        type: "boolean",
+        defaultValue: "false",
+      },
     ],
   },
   {

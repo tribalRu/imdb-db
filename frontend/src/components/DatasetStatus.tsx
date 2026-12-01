@@ -63,6 +63,8 @@ export function DatasetStatus({ token, refreshKey }: DatasetStatusProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        title={latest ?? "never imported"}
         className="border border-zinc-700 px-3 py-1 text-xs uppercase tracking-wide text-zinc-200 transition hover:border-amber-500 hover:text-amber-300"
       >
         Data updated: {latest ? formatDate(latest) : "never"}

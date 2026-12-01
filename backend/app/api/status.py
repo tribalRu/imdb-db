@@ -14,6 +14,11 @@ from src.import_handler import SUPPORTED_DATASET_NAMES
 router = APIRouter(prefix="/api", tags=["status"])
 
 
+def _iso_timestamp(value: datetime) -> str:
+    """the ECMAScript date format allows at most three fraction digits"""
+    return value.isoformat(timespec="seconds" if value.microsecond == 0 else "milliseconds")
+
+
 def build_status_payload(rows: list[tuple[str, datetime, float]]) -> dict[str, Any]:
     """newest completion time per dataset and across all datasets"""
     latest: dict[str, datetime] = {}
@@ -26,12 +31,13 @@ def build_status_payload(rows: list[tuple[str, datetime, float]]) -> dict[str, A
     datasets = [
         {
             "dataset_name": dataset_name,
-            "last_updated_at": latest[dataset_name].isoformat() if dataset_name in latest else None,
+            "last_updated_at": _iso_timestamp(latest[dataset_name]) if dataset_name in latest else None,
         }
         for dataset_name in SUPPORTED_DATASET_NAMES
     ]
-    newest = max(latest.values()) if latest else None
-    return {"last_updated_at": newest.isoformat() if newest else None, "datasets": datasets}
+    listed = [latest[dataset_name] for dataset_name in SUPPORTED_DATASET_NAMES if dataset_name in latest]
+    newest = max(listed) if listed else None
+    return {"last_updated_at": _iso_timestamp(newest) if newest else None, "datasets": datasets}
 
 
 @router.get("/status", response_model=StatusResponse)

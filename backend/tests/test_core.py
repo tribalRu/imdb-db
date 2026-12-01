@@ -291,7 +291,7 @@ def test_build_status_payload_compares_datetimes_not_iso_strings():
 
     # ".5" sorts after "+" lexicographically, but 12:00:00.5 is the newer update
     assert by_name["title.ratings.tsv"] == "2026-11-19T12:00:00+00:00"
-    assert payload["last_updated_at"] == "2026-11-19T12:00:00.500000+00:00"
+    assert payload["last_updated_at"] == "2026-11-19T12:00:00.500+00:00"
 
 
 def test_build_status_payload_without_imports():
@@ -301,3 +301,29 @@ def test_build_status_payload_without_imports():
 
     assert payload["last_updated_at"] is None
     assert all(entry["last_updated_at"] is None for entry in payload["datasets"])
+
+
+def test_build_status_payload_ignores_unknown_datasets():
+    from api.status import build_status_payload
+
+    start = datetime(2026, 11, 19, 12, 0, tzinfo=timezone.utc)
+    rows = [("retired.dataset.tsv", start, 60.0)]
+
+    payload = build_status_payload(rows)
+    by_name = {entry["dataset_name"]: entry["last_updated_at"] for entry in payload["datasets"]}
+
+    # the dataset is not listed, so it must not drive the header date either
+    assert payload["last_updated_at"] is None
+    assert all(value is None for value in by_name.values())
+
+
+def test_build_status_payload_emits_millisecond_precision():
+    # the ECMAScript date-time format allows exactly three fraction digits
+    from api.status import build_status_payload
+
+    start = datetime(2026, 11, 19, 12, 0, tzinfo=timezone.utc)
+    rows = [("title.basics.tsv", start, 0.5)]
+
+    payload = build_status_payload(rows)
+
+    assert payload["last_updated_at"] == "2026-11-19T12:00:00.500+00:00"

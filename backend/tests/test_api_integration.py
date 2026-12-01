@@ -11,7 +11,7 @@ explicitly. Never use a database that holds real data.
 """
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -444,17 +444,19 @@ def test_status_reports_dataset_update_times(client):
     # far in the future so it is unambiguously the newest completed import
     started = datetime(2030, 1, 1, 12, 0, tzinfo=timezone.utc)
     _add_import_task("title.ratings.tsv", "completed", import_start_time=started, duration=12.5)
+    # a later failed run must not become the update date
+    _add_import_task("title.ratings.tsv", "failed", import_start_time=started + timedelta(days=1), duration=99.0)
 
     resp = client.get("/api/status")
     assert resp.status_code == 200
     payload = resp.json()
     datasets = {entry["dataset_name"]: entry["last_updated_at"] for entry in payload["datasets"]}
 
-    assert datasets["title.ratings.tsv"] == "2030-01-01T12:00:12.500000+00:00"
+    assert datasets["title.ratings.tsv"] == "2030-01-01T12:00:12.500+00:00"
     # the fixture's title.episode.tsv task is not completed -> no update date
     assert datasets["title.episode.tsv"] is None
     # the newest completed update wins, not the oldest
-    assert payload["last_updated_at"] == "2030-01-01T12:00:12.500000+00:00"
+    assert payload["last_updated_at"] == "2030-01-01T12:00:12.500+00:00"
     assert len(payload["datasets"]) == 6
 
 

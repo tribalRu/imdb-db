@@ -59,7 +59,10 @@ export function InputArea({
                 <span>{field.label}</span>
               </label>
             ) : (
-              <label key={field.key} className="grid gap-1 text-sm text-zinc-300">
+              <label
+                key={field.key}
+                className="grid gap-1 text-sm text-zinc-300"
+              >
                 <span>{field.label}</span>
                 <input
                   value={values[field.key] ?? ""}

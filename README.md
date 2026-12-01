@@ -278,7 +278,9 @@ curl -X POST http://localhost:8000/api/ingest \
 ```
 
 Add `"force": true` to re-import datasets even when a cached `.tsv` already
-exists. The same is available through the CLI:
+exists. The UI exposes it as the "Force re-import" checkbox in the Trigger
+Ingest form and as the "REIMPORT ALL" button in the header. The same is
+available through the CLI:
 
 ```bash
 cd backend/app

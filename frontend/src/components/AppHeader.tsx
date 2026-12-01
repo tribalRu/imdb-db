@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { AuthTokenForm } from "./AuthTokenForm";
 import { DatasetStatus } from "./DatasetStatus";
+import { ReimportButton } from "./ReimportButton";
 
 interface NavItem {
   id: string;
@@ -48,6 +49,7 @@ export function AppHeader({
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <DatasetStatus token={token} refreshKey={statusRefreshKey} />
+            <ReimportButton token={token} />
             <span className="text-zinc-400">
               Auth required:{" "}
               <span

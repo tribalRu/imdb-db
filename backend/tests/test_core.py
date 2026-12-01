@@ -1,6 +1,7 @@
 """unit tests for the pure parts of the codebase"""
 
 import gzip
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from api.cache import TTLCache, etag_matches, make_etag
@@ -252,3 +253,51 @@ def test_extract_failure_leaves_no_partial_file(tmp_path, monkeypatch):
 
     assert not ingest.tsv_path.exists()
     assert list(tmp_path.glob("*.part")) == []
+
+
+def test_build_status_payload_reports_newest_completion_per_dataset():
+    from api.status import build_status_payload
+
+    start = datetime(2026, 11, 19, 12, 0, tzinfo=timezone.utc)
+    rows = [
+        ("title.basics.tsv", start, 60.0),
+        ("title.basics.tsv", start + timedelta(hours=1), 30.0),
+        ("title.ratings.tsv", start, 10.0),
+    ]
+
+    payload = build_status_payload(rows)
+    by_name = {entry["dataset_name"]: entry["last_updated_at"] for entry in payload["datasets"]}
+
+    assert by_name["title.basics.tsv"] == "2026-11-19T13:00:30+00:00"
+    assert by_name["title.ratings.tsv"] == "2026-11-19T12:00:10+00:00"
+    # never imported -> present with no date
+    assert by_name["title.akas.tsv"] is None
+    assert len(payload["datasets"]) == len(SUPPORTED_DATASET_NAMES)
+    # the newest update across all datasets, not the oldest
+    assert payload["last_updated_at"] == "2026-11-19T13:00:30+00:00"
+
+
+def test_build_status_payload_compares_datetimes_not_iso_strings():
+    from api.status import build_status_payload
+
+    start = datetime(2026, 11, 19, 12, 0, tzinfo=timezone.utc)
+    rows = [
+        ("title.basics.tsv", start, 0.5),
+        ("title.ratings.tsv", start, 0.0),
+    ]
+
+    payload = build_status_payload(rows)
+    by_name = {entry["dataset_name"]: entry["last_updated_at"] for entry in payload["datasets"]}
+
+    # ".5" sorts after "+" lexicographically, but 12:00:00.5 is the newer update
+    assert by_name["title.ratings.tsv"] == "2026-11-19T12:00:00+00:00"
+    assert payload["last_updated_at"] == "2026-11-19T12:00:00.500000+00:00"
+
+
+def test_build_status_payload_without_imports():
+    from api.status import build_status_payload
+
+    payload = build_status_payload([])
+
+    assert payload["last_updated_at"] is None
+    assert all(entry["last_updated_at"] is None for entry in payload["datasets"])

@@ -36,7 +36,12 @@ EPISODE_ID_2 = "tt9000003"
 LATER_TITLE_ID = "tt9000004"
 
 
-def _add_import_task(filename: str, status: str) -> None:
+def _add_import_task(
+    filename: str,
+    status: str,
+    import_start_time: datetime | None = None,
+    duration: float = 0.0,
+) -> None:
     """insert an import task row through the sync engine"""
     import models
     from sqlalchemy import create_engine
@@ -50,8 +55,8 @@ def _add_import_task(filename: str, status: str) -> None:
                     filename=filename,
                     size_compressed=0,
                     size_raw=0,
-                    import_start_time=datetime.now(timezone.utc),
-                    duration=0.0,
+                    import_start_time=import_start_time or datetime.now(timezone.utc),
+                    duration=duration,
                     status=status,
                 )
             )
@@ -433,3 +438,29 @@ def test_stats_only_counts_completed_imports(client):
     # a running import must not be counted anywhere
     assert datasets["name.basics.tsv"]["runs"] is None
     assert datasets["name.basics.tsv"]["indexed"] is False
+
+
+def test_status_reports_dataset_update_times(client):
+    # far in the future so it is unambiguously the newest completed import
+    started = datetime(2030, 1, 1, 12, 0, tzinfo=timezone.utc)
+    _add_import_task("title.ratings.tsv", "completed", import_start_time=started, duration=12.5)
+
+    resp = client.get("/api/status")
+    assert resp.status_code == 200
+    payload = resp.json()
+    datasets = {entry["dataset_name"]: entry["last_updated_at"] for entry in payload["datasets"]}
+
+    assert datasets["title.ratings.tsv"] == "2030-01-01T12:00:12.500000+00:00"
+    # the fixture's title.episode.tsv task is not completed -> no update date
+    assert datasets["title.episode.tsv"] is None
+    # the newest completed update wins, not the oldest
+    assert payload["last_updated_at"] == "2030-01-01T12:00:12.500000+00:00"
+    assert len(payload["datasets"]) == 6
+
+
+def test_status_requires_bearer_token_when_configured(client, monkeypatch):
+    monkeypatch.setattr("config.API_TOKEN", "secret")
+
+    assert client.get("/api/status").status_code == 401
+    ok = client.get("/api/status", headers={"Authorization": "Bearer secret"})
+    assert ok.status_code == 200

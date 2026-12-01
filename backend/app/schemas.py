@@ -130,6 +130,20 @@ class StatsResponse(BaseModel):
     import_task_count: int
 
 
+class DatasetStatus(BaseModel):
+    """update time of one dataset"""
+
+    dataset_name: str
+    last_updated_at: str | None
+
+
+class StatusResponse(BaseModel):
+    """database update status"""
+
+    last_updated_at: str | None
+    datasets: list[DatasetStatus]
+
+
 class TriggerIngestResponse(BaseModel):
     """response for POST /api/ingest"""
 

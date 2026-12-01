@@ -1,7 +1,7 @@
 # Design: force re-import from the UI
 
 Date: 2026-12-02
-Status: draft, waiting for approval
+Status: implemented
 
 ## Intent
 

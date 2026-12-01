@@ -78,6 +78,14 @@ export const endpointConfigs: EndpointConfig[] = [
     fields: [],
   },
   {
+    id: "status",
+    title: "Status",
+    method: "GET",
+    path: "/api/status",
+    description: "Get the last update time of every dataset.",
+    fields: [],
+  },
+  {
     id: "titles-list",
     title: "List Titles",
     method: "GET",

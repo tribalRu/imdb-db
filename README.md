@@ -97,6 +97,7 @@ Available endpoints:
 - `POST /api/ingest`
 - `GET /api/import-tasks`
 - `GET /api/stats`
+- `GET /api/status`
 - `GET /api/titles`
 - `GET /api/titles/{tconst}`
 - `GET /api/titles/{tconst}/principals`

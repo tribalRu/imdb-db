@@ -88,3 +88,13 @@ export interface IngestProgressData {
   stage_steps: IngestProgressStageStep[];
   items: IngestProgressItem[];
 }
+
+export interface DatasetStatus {
+  dataset_name: string;
+  last_updated_at: string | null;
+}
+
+export interface StatusResponse {
+  last_updated_at: string | null;
+  datasets: DatasetStatus[];
+}

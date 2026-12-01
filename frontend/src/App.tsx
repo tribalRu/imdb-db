@@ -39,6 +39,7 @@ function App() {
   const [bootLoading, setBootLoading] = useState<boolean>(true);
   const [bootError, setBootError] = useState<string>("");
   const [showAuthPanel, setShowAuthPanel] = useState<boolean>(false);
+  const [statusRefreshKey, setStatusRefreshKey] = useState<number>(0);
 
   const [activeEndpointId, setActiveEndpointId] = useState<string>(() => {
     const hashId = window.location.hash.replace("#", "");
@@ -243,6 +244,7 @@ function App() {
           tokenInput={tokenInput}
           navItems={navItems}
           activeEndpointId={activeConfig.id}
+          statusRefreshKey={statusRefreshKey}
           onEndpointSelect={handleEndpointSelect}
           onToggleAuthPanel={() => setShowAuthPanel((prev) => !prev)}
           onTokenInputChange={setTokenInput}
@@ -254,6 +256,7 @@ function App() {
           <IngestProgress
             token={token}
             onIngestCompleted={() => {
+              setStatusRefreshKey((key) => key + 1);
               if (
                 activeConfig.id === "stats" ||
                 activeConfig.id === "import-tasks"

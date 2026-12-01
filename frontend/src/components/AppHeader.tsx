@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { AuthTokenForm } from "./AuthTokenForm";
+import { DatasetStatus } from "./DatasetStatus";
 
 interface NavItem {
   id: string;
@@ -13,6 +14,7 @@ interface AppHeaderProps {
   tokenInput: string;
   navItems: NavItem[];
   activeEndpointId: string;
+  statusRefreshKey: number;
   onEndpointSelect: (id: string) => void;
   onToggleAuthPanel: () => void;
   onTokenInputChange: (value: string) => void;
@@ -27,6 +29,7 @@ export function AppHeader({
   tokenInput,
   navItems,
   activeEndpointId,
+  statusRefreshKey,
   onEndpointSelect,
   onToggleAuthPanel,
   onTokenInputChange,
@@ -44,6 +47,7 @@ export function AppHeader({
             <p className="text-sm text-zinc-400">Your local IMDb Database.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <DatasetStatus token={token} refreshKey={statusRefreshKey} />
             <span className="text-zinc-400">
               Auth required:{" "}
               <span

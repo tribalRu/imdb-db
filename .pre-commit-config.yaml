@@ -47,5 +47,11 @@ repos:
         language: system
         files: ^frontend/
         pass_filenames: false
+      - id: check-force-frontend
+        name: check-force-frontend
+        entry: npm run --prefix ./frontend check:force
+        language: system
+        files: ^frontend/src/.*\.[jt]sx?$
+        pass_filenames: false
 
 exclude: 'backend/alembic/.*'

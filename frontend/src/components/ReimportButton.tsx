@@ -1,4 +1,10 @@
 import { useState } from "react";
+import {
+  buildReimportRequest,
+  readErrorDetail,
+  REIMPORT_CONFIRM_TEXT,
+  reimportMessage,
+} from "../lib/reimport";
 
 interface ReimportButtonProps {
   token: string;
@@ -9,9 +15,7 @@ export function ReimportButton({ token }: ReimportButtonProps) {
   const [message, setMessage] = useState<string>("");
 
   async function startReimport(): Promise<void> {
-    const confirmed = window.confirm(
-      "Re-import all datasets? IMDb publishes full dumps, so this re-downloads every dataset (~30 GB) and takes hours.",
-    );
+    const confirmed = window.confirm(REIMPORT_CONFIRM_TEXT);
     if (!confirmed) {
       return;
     }
@@ -20,27 +24,15 @@ export function ReimportButton({ token }: ReimportButtonProps) {
     setMessage("");
 
     try {
-      const headers: HeadersInit = {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      };
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const response = await fetch("/api/ingest", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ force: true }),
+      const request = buildReimportRequest(token);
+      const response = await fetch(request.url, {
+        method: request.method,
+        headers: request.headers,
+        body: request.body,
       });
 
-      if (response.status === 409) {
-        setMessage("An import is already running");
-      } else if (!response.ok) {
-        setMessage(`Failed to start import (${response.status})`);
-      } else {
-        setMessage("Reimport started");
-      }
+      const detail = response.ok ? null : await readErrorDetail(response);
+      setMessage(reimportMessage(response.status, detail));
     } catch {
       setMessage("Failed to start import");
     } finally {
@@ -59,7 +51,9 @@ export function ReimportButton({ token }: ReimportButtonProps) {
         {busy ? "Starting..." : "Reimport All"}
       </button>
       {message ? (
-        <span className="text-[10px] text-zinc-400">{message}</span>
+        <span role="status" className="text-[10px] text-zinc-400">
+          {message}
+        </span>
       ) : null}
     </div>
   );

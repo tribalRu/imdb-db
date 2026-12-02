@@ -35,6 +35,9 @@ function normalizeFieldValue(
   }
 
   if (field.type === "boolean") {
+    if (value === undefined || value === "") {
+      return undefined;
+    }
     return value === "true";
   }
 
